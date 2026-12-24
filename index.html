@@ -839,17 +839,17 @@ function eventText(g) {
 }
 
 function welcomeScreen() {
-  const box = h("textarea", { id: "config", class: "paste", spellcheck: "false", autocapitalize: "off", "aria-label": "Firebase database address", placeholder: "https://your-project-default-rtdb.firebaseio.com" });
+  const box = h("textarea", { id: "config", hidden: !!HOME_DATABASE, class: "paste", spellcheck: "false", autocapitalize: "off", "aria-label": "Firebase database address", placeholder: "https://your-project-default-rtdb.firebaseio.com" });
   const recent = saved.get("we_last");
   return page({
     where: "", mini: "White Elephant",
     stage: cover("White Elephant", "A gift exchange for families who are far apart."),
     content: [
       recent && group("Your family's game", [cell("person", "Return to your game", () => { location.hash = recent; })]),
-      h("section", { class: "group" }, h("h2", null, "Host a new game"), box, h("p", { class: "foot" }, "Paste your Firebase database address. You do this once, then share the link it makes.")),
+      h("section", { class: "group" }, h("h2", null, "Host a new game"), box, h("p", { class: "foot" }, HOME_DATABASE ? "Choose a password, then share the link it makes." : "Paste your Firebase database address. You do this once, then share the link it makes.")),
       group("Choose a game password", [field("Password", input("new-password", "", { autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", placeholder: "Four random words work well" }))], "At least 12 characters. Everyone needs it to get in, and it cannot be recovered, so write it down."),
       state.setupError && h("p", { class: "error", role: "alert" }, state.setupError),
-      h("div", { class: "stack" }, button("Create the game", "primary", () => createGame(document.getElementById("config").value, document.getElementById("new-password").value), { disabled: state.busy }), button("Play on one shared device", "plain", () => connect(deviceStore(), "local"))),
+      h("div", { class: "stack" }, button("Create the game", "primary", () => createGame(HOME_DATABASE || document.getElementById("config").value, document.getElementById("new-password").value), { disabled: state.busy }), button("Play on one shared device", "plain", () => connect(deviceStore(), "local"))),
       h("p", { class: "dim small" }, "Were you invited? Open the full link the host sent you."),
     ],
   });
@@ -1051,8 +1051,14 @@ addEventListener("scroll", () => document.body.classList.toggle("scrolled", scro
    8. STARTING UP. The game link carries the database address and a private
       room code after the # sign.
    ========================================================================== */
+/* This site's own database. Links to it need only the room code: .../#roomcode */
+const HOME_DATABASE = "https://white-elephant-cb90e-default-rtdb.firebaseio.com";
 const DATABASE = /https:\/\/[A-Za-z0-9.-]+\.(?:firebaseio\.com|firebasedatabase\.app)/;
 
+function linkCode(databaseURL, room) {
+  if (databaseURL === HOME_DATABASE) return room;
+  return "g=" + btoa(JSON.stringify({ c: { databaseURL }, r: room })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 async function createGame(text, password) {
   const databaseURL = text.match(DATABASE)?.[0];
   if (!databaseURL) {
@@ -1066,11 +1072,13 @@ async function createGame(text, password) {
   saved.set("we_key_" + room, await keyFromPassword(password, room));
   saved.set("we_pass_" + room, password.trim());
   saved.set("we_host_" + room, "1");
-  location.hash = "g=" + btoa(JSON.stringify({ c: { databaseURL }, r: room })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  location.hash = linkCode(databaseURL, room);
 }
 function readLink() {
+  const short = location.hash.match(/^#([a-z0-9]{16})$/)?.[1];
+  if (short) return { databaseURL: HOME_DATABASE, room: short };
   const code = location.hash.match(/g=([A-Za-z0-9_-]+)/)?.[1];
-  if (!code) return null;
+  if (!code) { if (location.hash.length > 1) throw new Error("bad link"); return null; }
   const { c, r } = JSON.parse(atob(code.replace(/-/g, "+").replace(/_/g, "/")));
   if (c.databaseURL.match(DATABASE)?.[0] !== c.databaseURL || !/^[a-z0-9]{8,}$/.test(r)) throw new Error("bad link");
   return { databaseURL: c.databaseURL, room: r };
@@ -1090,7 +1098,7 @@ function start() {
   try {
     const link = readLink();
     if (link && typeof firebase === "undefined") state.setupError = "The game could not load. Check your internet connection and open the link again.";
-    else if (link) { saved.set("we_last", location.hash.slice(1)); return openLink(link); }
+    else if (link) { history.replaceState(null, "", "#" + linkCode(link.databaseURL, link.room)); saved.set("we_last", location.hash.slice(1)); return openLink(link); }
   } catch { state.setupError = "That game link is incomplete. Ask the host to send it again."; }
   render();
 }
