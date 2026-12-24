@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>White Elephant</title>
+<meta name="description" content="Our family gift exchange. Tap to join.">
+<meta property="og:title" content="White Elephant">
+<meta property="og:description" content="Our family gift exchange. Tap to join.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f3d33">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap">
+<style>
+/* ---------- Tokens ---------- */
+:root{
+  --bg:#f1f3f2; --cell:#ffffff; --ink:#14201c; --dim:#5a6863; --line:rgba(20,32,28,.13);
+  --tint:#0e5a48; --on-tint:#ffffff; --tint-soft:rgba(14,90,72,.10);
+  --wine:#9e1f38; --on-wine:#ffffff; --wine-soft:rgba(158,31,56,.09);
+  --stage:#0f3d33; --stage-ink:#f5f8f6; --stage-dim:#b3cac2; --gold:#f2c76b;
+  --bar:rgba(241,243,242,.86);
+  --display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --text:Inter,-apple-system,system-ui,"Segoe UI",sans-serif;
+  --r:10px; --gutter-l:max(16px,env(safe-area-inset-left,0px)); --gutter-r:max(16px,env(safe-area-inset-right,0px));
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b100e; --cell:#18201d; --ink:#f0f4f2; --dim:#9daca6; --line:rgba(240,244,242,.14);
+  --tint:#74d2b5; --on-tint:#06231b; --tint-soft:rgba(116,210,181,.15);
+  --wine:#ff8fa1; --on-wine:#3a0713; --wine-soft:rgba(255,143,161,.14);
+  --stage:#0c2f28; --bar:rgba(11,16,14,.84); color-scheme:dark;
+}}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 17px/1.42 var(--text);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.serif{font-family:var(--display);font-weight:400;letter-spacing:-.01em;line-height:1.06;text-wrap:balance}
+.dim{color:var(--dim)} .small{font-size:15px}
+.icon{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:720px;margin:0 auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+
+/* ---------- Navigation bar and stage (the green header) ---------- */
+.nav{position:sticky;top:0;z-index:5;background:var(--stage);color:var(--stage-ink);padding-top:env(safe-area-inset-top,0px)}
+.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:48px}
+.nav .where{font-size:15px;font-weight:500;color:var(--stage-dim);white-space:nowrap}
+.nav .mini{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s}
+.scrolled .nav .mini{opacity:1;transform:none}
+.nav button{justify-self:end;width:44px;height:44px;margin-right:-10px;display:grid;place-items:center}
+.stage{background:var(--stage);color:var(--stage-ink);padding-bottom:20px}
+.stage h1{font-size:clamp(38px,11vw,54px);padding-top:6px}
+.stage .mine{color:var(--gold)}
+.stage p{color:var(--stage-dim);margin-top:8px;max-width:34em}
+.stage .event{color:var(--stage-ink);font-size:15px}
+.cover{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cover .elephant{width:min(58vw,236px);margin:26px 0 14px}
+.offline{background:var(--gold);color:#2b1f00;font-size:15px;font-weight:500;text-align:center;padding:7px 16px}
+
+/* ---------- Elephants ---------- */
+.elephant{display:block;overflow:visible;--e:#f7f9f8;--es:#d5dfdb;--ed:#b4c4be}
+.elephant .body{fill:var(--e)} .elephant .shade{fill:var(--es)} .elephant .far{fill:var(--ed)}
+.elephant .tail{fill:none;stroke:var(--es);stroke-width:2.6;stroke-linecap:round}
+.elephant path,.elephant circle{transition:fill .4s,stroke .4s}
+.elephant .trunk{transform-box:view-box;transform-origin:104px 27px;transition:transform .65s var(--ease)}
+.line{display:flex;overflow-x:auto;scrollbar-width:none;margin-top:4px;padding:34px var(--gutter-r) 0 var(--gutter-l)}
+.line::-webkit-scrollbar{display:none}
+.line::before,.line::after{content:"";margin:auto}
+.line li{flex:none;width:88px;text-align:center;transition:opacity .4s}
+.line .name{display:block;border-top:1px solid rgba(255,255,255,.2);padding:8px 5px 0;font-size:14px;color:var(--stage-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .done .elephant{opacity:.42}
+.line .now .elephant{--e:#f6cf7c;--es:#dfab49;--ed:#b98630;filter:drop-shadow(0 0 12px rgba(242,199,107,.55))}
+.line .now .trunk{transform:rotate(-98deg)}
+.line .now .name{color:var(--gold);font-weight:600}
+.line.arrive li{animation:arrive .7s var(--ease) both;animation-delay:calc(var(--i)*150ms)}
+@keyframes arrive{from{opacity:0;transform:translateX(-46px)}}
+.herd{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 14px;padding:30px 0 6px}
+.herd li{width:88px;text-align:center;font-size:14px;color:var(--stage-dim);transition:transform .25s ease-in-out}
+.herd.mixing .name{opacity:0}
+.herd .name{transition:opacity .2s;display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Grouped lists ---------- */
+main.wrap{padding-top:24px;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:28px}
+.group > h2{font-size:15px;font-weight:600;color:var(--dim);margin:0 0 8px 2px}
+.group > .foot{font-size:15px;color:var(--dim);margin:8px 2px 0}
+.cells{background:var(--cell);border-radius:var(--r);overflow:hidden}
+.cells > * + *{border-top:1px solid var(--line)}
+.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;text-align:left}
+.cell .main{flex:1;min-width:0;overflow-wrap:anywhere}
+.cell .sub{display:block;font-size:15px;color:var(--dim)}
+.cell .num{width:24px;font-family:var(--display);font-size:24px;line-height:1;color:var(--dim);font-variant-numeric:lining-nums}
+.cell .icon{color:var(--tint)} .cell .chev{width:16px;height:16px;color:var(--dim);opacity:.6}
+button.cell:active{background:var(--tint-soft)}
+.cell.wine,.wine-text{color:var(--wine)} .cell.wine .icon{color:var(--wine)}
+.cells.arrive > *{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*150ms + 150ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.switch{flex:none;width:51px;height:31px;border-radius:16px;background:var(--line);padding:2px;transition:background .2s}
+.switch::after{content:"";display:block;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .22s var(--ease)}
+[aria-checked="true"] .switch{background:var(--tint)} [aria-checked="true"] .switch::after{transform:translateX(20px)}
+
+/* ---------- Buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:10px 18px;border-radius:var(--r);font-weight:600;text-align:center;text-decoration:none;background:var(--tint-soft);color:var(--tint);transition:transform .12s,opacity .2s}
+.btn:active:not(:disabled){transform:scale(.98)} .btn:disabled{opacity:.42}
+.btn.primary{background:var(--tint);color:var(--on-tint)}
+.btn.steal{background:var(--wine);color:var(--on-wine)}
+.btn.steal-soft{background:var(--wine-soft);color:var(--wine)}
+.btn.slim{min-height:44px;padding:6px 10px;font-size:16px}
+.btn.plain{background:none}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bar);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.bottom p{text-align:center;color:var(--dim);font-size:15px;padding:4px 0}
+
+/* ---------- Gift tiles ---------- */
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 14px}
+.gift{display:flex;flex-direction:column;gap:10px;min-width:0}
+.gift .open-area{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.art{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:3px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 22px -10px rgba(0,0,0,.34)}
+.art > svg,.art > img{display:block;width:100%;height:100%} .art > img{object-fit:cover;background:var(--cell)}
+.art.wrapped::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.34) 50%,transparent 60%);transform:translateX(-110%);animation:sheen 7s ease-in-out infinite;animation-delay:calc(var(--i)*.6s)}
+@keyframes sheen{0%,62%{transform:translateX(-110%)}88%,100%{transform:translateX(110%)}}
+.art .tag{position:absolute;left:0;bottom:0;min-width:42px;height:42px;padding:0 9px;display:grid;place-items:center;background:#fff;color:#14201c;font-family:var(--display);font-size:28px;line-height:1;font-variant-numeric:lining-nums}
+.art .words{display:grid;place-items:center;height:100%;padding:14px;text-align:center;background:var(--pa);color:var(--pb);font-size:25px;overflow-wrap:anywhere}
+.art .badge{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:5px;background:rgba(16,24,21,.82);color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;font-weight:600}
+.art .badge .icon{width:13px;height:13px;stroke-width:2.4}
+.gift .label{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere} .gift .owner{display:block;font-size:15px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.gift > .btn{margin-top:auto}
+.gift.just .art{animation:settle .6s var(--ease)}
+@keyframes settle{from{opacity:.2;transform:scale(.94)}}
+.k1{--pa:#1d5b49;--pb:#e9d9b0}.k2{--pa:#8a1f33;--pb:#f1e6d4}.k3{--pa:#1f3557;--pb:#ccd6e0}
+.k4{--pa:#d6c49c;--pb:#8a1f33}.k5{--pa:#353b41;--pb:#d8b56a}.k0{--pa:#c3d2d8;--pb:#1d5b49}
+
+/* ---------- Sheets ---------- */
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:calc(100% - 28px);padding:0;border:0;background:var(--bg);color:var(--ink);border-radius:14px 14px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:sheet .42s var(--ease)}
+dialog::backdrop{background:rgba(4,12,9,.5);animation:fade .3s}
+dialog.closing{animation:sheet .2s ease-in reverse forwards}
+@keyframes sheet{from{transform:translateY(100%)}} @keyframes fade{from{opacity:0}}
+@media (min-width:640px){dialog{inset:0;margin:auto;height:fit-content;border-radius:14px}@keyframes sheet{from{opacity:0;transform:translateY(24px)}}}
+.bar{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:54px;padding:4px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar h2{font-size:17px;font-weight:600;text-align:center} .bar button{min-height:44px;color:var(--tint);justify-self:start} .bar button:last-child{justify-self:end;font-weight:600}
+.pad{display:flex;flex-direction:column;gap:20px;padding:20px var(--gutter-r) calc(24px + env(safe-area-inset-bottom,0px)) var(--gutter-l)}
+.ask{text-align:center} .ask .serif{font-size:32px} .ask p{margin-top:8px;color:var(--dim)}
+.ask .art{width:min(56vw,230px);margin:4px auto 20px} .ask .art.photo{width:100%;aspect-ratio:auto;max-height:52vh} .ask .art.photo img{max-height:52vh;object-fit:contain}
+.stack{display:flex;flex-direction:column;gap:10px}
+.reveal .art{animation:unwrap .9s var(--ease) both} @keyframes unwrap{from{opacity:0;transform:scale(.72) rotate(-5deg)}}
+.reveal .after{animation:rise .6s var(--ease) .45s both}
+.steps li{display:flex;gap:14px;padding:14px 16px} .steps b{font:400 26px/1 var(--display);color:var(--tint);width:16px;font-variant-numeric:lining-nums}
+
+/* ---------- Forms ---------- */
+.field{display:block;padding:9px 16px 10px} .field span{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+.field input,.field textarea,.paste{display:block;width:100%;border:0;background:none;padding:2px 0;font-size:17px;outline:0;border-radius:0;resize:none}
+.field:focus-within{box-shadow:inset 3px 0 0 var(--tint)} ::placeholder{color:var(--dim);opacity:.75}
+.pair{display:grid;grid-template-columns:1fr 1fr} .pair > * + *{border-left:1px solid var(--line)}
+.picker{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;color:var(--tint);font-weight:600;cursor:pointer;text-align:center}
+.picker:focus-within{outline:3px solid var(--gold);outline-offset:-3px} .picker input{position:absolute;inset:0;opacity:0;cursor:pointer} .picker .icon{width:32px;height:32px;stroke-width:1.5}
+.picker img{display:block;width:100%;max-height:300px;object-fit:contain}
+.error{background:var(--wine-soft);color:var(--wine);border-radius:var(--r);padding:12px 16px;font-size:15px;font-weight:500}
+.paste{background:var(--cell);border-radius:var(--r);padding:14px 16px;min-height:104px} .paste:focus{box-shadow:inset 0 0 0 2px var(--tint)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:20;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 18px;border:0;border-radius:var(--r);background:#1b2622;color:#fff;font-size:15px;font-weight:500;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);animation:rise .3s var(--ease)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.art.wrapped::after{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="satin-v"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".3" stop-color="#fff" stop-opacity=".34"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
+  <linearGradient id="satin-h" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity=".34"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="light" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+  <pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="5" fill="#fff" fill-opacity=".09"/></pattern>
+</defs></svg>
+<div id="app"></div>
+<dialog id="sheet"></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+"use strict";
+/* ==========================================================================
+   1. RULES. Pure functions: a game goes in, a new game (or null if the move
+      is not allowed) comes out. Every move raises seq by one.
+   ========================================================================== */
+/*RULES*/
+const MAX_STEALS = 2;
+const clone = value => JSON.parse(JSON.stringify(value));
+
+function shuffle(list, random) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function newGame(players, random) {
+  const ids = players.map(p => p.id);
+  const boxes = shuffle(ids.map((_, i) => i + 1), random);
+  const people = {}, gifts = {};
+  players.forEach((p, i) => {
+    people[p.id] = { name: p.name };
+    gifts[p.id] = { title: p.giftTitle, desc: p.giftDesc || "", photo: !!p.hasPhoto, box: boxes[i], holder: "", steals: 0 };
+  });
+  return { phase: "lineup", shaken: false, seq: 1, order: ids, turn: 0, actor: ids[0], blocked: "", people, gifts, last: null, prev: null };
+}
+
+/* Copies the game for the next move and keeps one step of history for undo. */
+function nextFrom(game) {
+  const next = clone(game);
+  next.prev = clone(game);
+  delete next.prev.prev;
+  next.seq = game.seq + 1;
+  return next;
+}
+
+const giftHeldBy = (game, personId) => Object.keys(game.gifts).find(id => game.gifts[id].holder === personId) || null;
+
+function canSteal(game, giftId) {
+  const gift = game.gifts[giftId];
+  if (!gift || !gift.holder || gift.holder === game.actor || gift.steals >= MAX_STEALS) return false;
+  if (game.phase === "playing") return giftId !== game.blocked;
+  return game.phase === "final";
+}
+
+function shakeOrder(game, random) {
+  if (game.phase !== "lineup" || game.shaken) return null;
+  const next = nextFrom(game);
+  next.order = shuffle(game.order, random);
+  next.actor = next.order[0];
+  next.shaken = true;
+  next.prev = null;
+  return next;
+}
+
+function beginPlay(game) {
+  if (game.phase !== "lineup" || !game.shaken) return null;
+  const next = nextFrom(game);
+  next.phase = "playing";
+  next.prev = null;
+  return next;
+}
+
+function openGift(game, giftId) {
+  if (game.phase !== "playing" || !game.gifts[giftId] || game.gifts[giftId].holder) return null;
+  const next = nextFrom(game);
+  next.gifts[giftId].holder = game.actor;
+  next.last = { t: "open", by: game.actor, gift: giftId };
+  next.blocked = "";
+  next.turn = game.turn + 1;
+  const finished = next.turn >= next.order.length;
+  next.phase = finished ? "final" : "playing";
+  next.actor = finished ? next.order[0] : next.order[next.turn];
+  return next;
+}
+
+function stealGift(game, giftId) {
+  if (game.phase !== "playing" || !canSteal(game, giftId)) return null;
+  const next = nextFrom(game), victim = game.gifts[giftId].holder;
+  next.gifts[giftId].holder = game.actor;
+  next.gifts[giftId].steals++;
+  next.last = { t: "steal", by: game.actor, from: victim, gift: giftId };
+  next.actor = victim;
+  next.blocked = giftId;
+  return next;
+}
+
+function keepGift(game) {
+  if (game.phase !== "final") return null;
+  const next = nextFrom(game);
+  next.phase = "done";
+  next.last = { t: "keep", by: game.actor, gift: giftHeldBy(game, game.actor) || "" };
+  return next;
+}
+
+function swapGift(game, giftId) {
+  if (game.phase !== "final" || !canSteal(game, giftId)) return null;
+  const next = nextFrom(game), victim = game.gifts[giftId].holder, mine = giftHeldBy(game, game.actor);
+  next.gifts[giftId].holder = game.actor;
+  next.gifts[giftId].steals++;
+  if (mine) next.gifts[mine].holder = victim;
+  next.phase = "done";
+  next.last = { t: "swap", by: game.actor, from: victim, gift: giftId };
+  return next;
+}
+
+function undoMove(game) {
+  if (!game.prev) return null;
+  const next = clone(game.prev);
+  next.seq = game.seq + 1;
+  next.last = { t: "undo" };
+  next.prev = null;
+  return next;
+}
+/*END*/
+
+/* ==========================================================================
+   2. STATE AND SMALL HELPERS
+   ========================================================================== */
+const state = {
+  store: null, room: "", players: [], game: null, gotPlayers: false, gotGame: false,
+  me: null, host: false, busy: false, online: true, slow: false, fatal: "", setupError: "",
+  photos: {}, shuffling: null, arriving: false,
+  locked: null, lockError: "",
+};
+
+const saved = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
+};
+
+/* h("p", { class: "dim" }, "text", child, ...) builds an element. Text is always inserted as text, never as HTML. */
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === false || value == null) continue;
+    if (key.startsWith("on")) el[key] = value;
+    else el.setAttribute(key === "class" ? "class" : key, value === true ? "" : value);
+  }
+  el.append(...children.flat(9).filter(c => c != null && c !== false));
+  return el;
+}
+/* Only ever called with the fixed artwork defined in this file. */
+function svg(markup) {
+  const t = document.createElement("template");
+  t.innerHTML = markup;
+  return t.content.firstChild;
+}
+
+const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+const randomId = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), b => (b % 36).toString(36)).join("");
+const safeLink = url => (typeof url === "string" && url.startsWith("https://") ? url : "");
+const safePhoto = data => (typeof data === "string" && /^data:image\/(jpeg|png);base64,/.test(data) ? data : "");
+const player = id => state.players.find(p => p.id === id);
+const nameOf = id => state.game?.people[id]?.name || player(id)?.name || "Someone";
+const isReady = p => !!(p.name && p.giftTitle);
+const knowsMe = () => !!state.me && (state.game ? !!state.game.people[state.me] : !!player(state.me));
+
+function setMe(id) { state.me = id; saved.set("we_me_" + state.room, id); render(); }
+function setHost(on) { state.host = on; saved.set("we_host_" + state.room, on ? "1" : "0"); render(); }
+
+/* ==========================================================================
+   3. STORAGE. Two interchangeable stores: Firebase, or this device only.
+   ========================================================================== */
+const TIMEOUT = 12000;
+const withTimeout = promise => Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail({ code: "timeout" }), TIMEOUT))]);
+
+/* The game password never leaves the device. It is turned into a key that scrambles
+   everything (AES-256) before it is saved, so the database alone reveals nothing. */
+const toText = bytes => { let out = ""; for (const b of new Uint8Array(bytes)) out += String.fromCharCode(b); return btoa(out); };
+const toBytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const utf8 = text => new TextEncoder().encode(text);
+const tidyPassword = text => text.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+
+async function keyFromPassword(password, room) {
+  const base = await crypto.subtle.importKey("raw", utf8(tidyPassword(password)), "PBKDF2", false, ["deriveBits"]);
+  return toText(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: utf8("white-elephant/" + room), iterations: 600000 }, base, 256));
+}
+async function makeCipher(keyText) {
+  const key = await crypto.subtle.importKey("raw", toBytes(keyText), "AES-GCM", false, ["encrypt", "decrypt"]);
+  return {
+    async seal(path, value) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: utf8(path) }, key, utf8(JSON.stringify(value)));
+      return toText(iv) + "." + toText(data);
+    },
+    async open(path, sealed) {
+      const [iv, data] = String(sealed).split(".").map(toBytes);
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: utf8(path) }, key, data)));
+    },
+  };
+}
+
+function firebaseStore(database, room, cipher) {
+  const at = path => database.ref("rooms/" + room + "/" + path);
+  /* Unscrambling takes a moment, so updates wait in line and arrive in the order they were made. */
+  const inOrder = handle => { let queue = Promise.resolve(); return s => { const value = s.val(); queue = queue.then(() => handle(value)); }; };
+  return {
+    kind: "shared",
+    watch({ players, game, online, error }) {
+      database.ref(".info/connected").on("value", s => online(!!s.val()));
+      at("players").on("value", inOrder(async value => {
+        const list = await Promise.all(Object.entries(value || {}).map(([id, sealed]) => cipher.open("players/" + id, sealed).then(p => ({ ...p, id }), () => null)));
+        players(list.filter(Boolean));
+      }), error);
+      at("game").on("value", inOrder(async value => {
+        try { game(value && await cipher.open("game", value.data)); } catch { error({ code: "unreadable" }); }
+      }), error);
+    },
+    getPhoto: id => at("photos/" + id).once("value").then(s => s.val() && cipher.open("photos/" + id, s.val())),
+    savePhoto: async (id, data) => withTimeout(at("photos/" + id).set(data ? await cipher.seal("photos/" + id, data) : null)),
+    savePlayer: async (id, data) => withTimeout(at("players/" + id).set(await cipher.seal("players/" + id, data))),
+    removePlayer: id => withTimeout(Promise.all([at("players/" + id).remove(), at("photos/" + id).remove()])),
+    resetGame: () => withTimeout(at("game").remove()),
+    /* Saves only if nobody else has moved since expectedSeq. */
+    async commit(expectedSeq, next) {
+      const sealed = { seq: next.seq, data: await cipher.seal("game", next) };
+      const result = await withTimeout(at("game").transaction(current => {
+        if (current === null && expectedSeq !== 0) return null; /* not loaded yet: Firebase asks again with the real value */
+        return (current?.seq || 0) === expectedSeq ? sealed : undefined;
+      }, undefined, false));
+      if (!result.committed || result.snapshot.val()?.data !== sealed.data) throw { code: "stale" };
+    },
+  };
+}
+
+function deviceStore() {
+  let data;
+  try { data = JSON.parse(saved.get("we_local")); } catch { /* start fresh */ }
+  data = { players: {}, photos: {}, game: null, ...data };
+  let on;
+  const announce = () => {
+    on.players(Object.entries(data.players).map(([id, p]) => ({ ...p, id })));
+    on.game(data.game && clone(data.game));
+  };
+  const change = async edit => {
+    const before = clone(data);
+    edit();
+    if (!saved.set("we_local", JSON.stringify(data))) { data = before; throw { code: "full" }; }
+    announce();
+  };
+  return {
+    kind: "device",
+    watch(handlers) { on = handlers; announce(); },
+    getPhoto: async id => data.photos[id] || null,
+    savePhoto: (id, photo) => change(() => { if (photo) data.photos[id] = photo; else delete data.photos[id]; }),
+    savePlayer: (id, p) => change(() => { data.players[id] = p; }),
+    removePlayer: id => change(() => { delete data.players[id]; delete data.photos[id]; }),
+    resetGame: () => change(() => { data.game = null; }),
+    commit: (_, next) => change(() => { data.game = next; }),
+  };
+}
+
+function explain(error) {
+  switch (error?.code) {
+    case "stale": return "Someone else just moved. Take another look and try again.";
+    case "timeout": return "No answer yet. Check your internet connection and try again.";
+    case "full": return "This device is out of space for photos. Remove one and try again.";
+    case "PERMISSION_DENIED": return "The game database refused that. The host should check its rules.";
+    default: return "That did not save. Please try again.";
+  }
+}
+
+function connect(store, room) {
+  state.store = store;
+  state.room = room;
+  state.me = saved.get("we_me_" + room);
+  state.host = store.kind === "device" || saved.get("we_host_" + room) === "1";
+  setTimeout(() => { state.slow = true; render(); }, 10000);
+  store.watch({
+    players(list) { state.players = list.sort((a, b) => (a.at || 0) - (b.at || 0)); state.gotPlayers = true; render(); eraseAddresses(); },
+    game(value) { onGame(value ? tidy(value) : null); },
+    online(yes) { state.online = yes; render(); },
+    error(e) { state.fatal = e?.code === "unreadable" ? "This game could not be read. Close the page and open the link again." : "The game database refused the connection. Host: check that the database rules were pasted in and published."; render(); },
+  });
+  render();
+}
+
+/* Opens a game with a key. A small sealed note in the database proves the password is right. */
+async function unlock(keyText) {
+  const { database, room } = state.locked, cipher = await makeCipher(keyText), note = database.ref("rooms/" + room + "/check");
+  const sealed = (await withTimeout(note.once("value"))).val();
+  if (sealed) { try { await cipher.open("check", sealed); } catch { throw { code: "password" }; } }
+  else await withTimeout(note.set(await cipher.seal("check", "ok"))); /* brand new game */
+  saved.set("we_key_" + room, keyText);
+  state.locked = null;
+  connect(firebaseStore(database, room, cipher), room);
+}
+async function tryPassword(text) {
+  if (state.busy) return;
+  if (!tidyPassword(text)) { state.lockError = "Type the password the host gave you."; return render(); }
+  state.busy = true; state.lockError = "";
+  render();
+  try { await unlock(await keyFromPassword(text, state.locked.room)); }
+  catch (error) { state.lockError = error?.code === "password" ? "That is not the password. Check the spelling, or ask the host." : explain(error); }
+  state.busy = false;
+  render();
+}
+
+/* Earlier versions asked for shipping addresses. The host's device erases any that were saved. */
+function eraseAddresses() {
+  if (!state.host) return;
+  for (const p of state.players) if ("addr" in p || "address" in p) state.store.savePlayer(p.id, recordOf(p)).catch(() => {});
+}
+
+/* Firebase leaves out empty values, so put back the ones the rules rely on. */
+function tidy(game) {
+  const g = clone(game);
+  g.people ||= {}; g.gifts ||= {}; g.order ||= []; g.blocked ||= ""; g.last ||= null; g.prev ||= null;
+  for (const gift of Object.values(g.gifts)) { gift.holder ||= ""; gift.steals ||= 0; }
+  return g;
+}
+
+/* Runs whenever the shared game changes, on every device. */
+function onGame(game) {
+  const before = state.game, live = state.gotGame;
+  state.game = game;
+  state.gotGame = true;
+  if (!game) { state.photos = {}; state.shuffling = null; state.arriving = false; }
+  if (before?.seq !== game?.seq && sheet.dataset.kind === "move") closeSheet();
+  if (live && before && game && game.seq > before.seq) {
+    if (!before.shaken && game.shaken) startShuffle(before.order);
+    else if (game.last?.t === "open") showReveal(game);
+    else if (game.last?.t === "steal" && game.last.from === state.me && game.last.by !== state.me) toast(nameOf(game.last.by) + " took your gift. It is your turn again.");
+  }
+  render();
+}
+
+async function commit(next) {
+  if (!next || state.busy) return;
+  state.busy = true;
+  render();
+  try { await state.store.commit(state.game?.seq || 0, next); } catch (error) { toast(explain(error)); }
+  state.busy = false;
+  render();
+}
+/* A move chosen on a sheet counts only if the game has not changed since the sheet opened. */
+function commitFrom(seq, move) {
+  closeSheet();
+  if (state.game?.seq !== seq) return toast(explain({ code: "stale" }));
+  commit(move(state.game));
+}
+const attempt = promise => promise.catch(error => toast(explain(error)));
+
+function photoOf(giftId) {
+  if (!(giftId in state.photos)) {
+    state.photos[giftId] = "";
+    state.store.getPhoto(giftId).then(data => { state.photos[giftId] = safePhoto(data); render(); }, () => { delete state.photos[giftId]; });
+  }
+  return state.photos[giftId];
+}
+
+/* Shrinks a photo so it is quick to load and small enough for the database. */
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 1000 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const pen = canvas.getContext("2d");
+    pen.fillStyle = "#fff"; /* see-through store pictures would otherwise turn black */
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+    let quality = 0.8, data;
+    do { data = canvas.toDataURL("image/jpeg", quality); quality -= 0.1; } while (data.length > 350000 && quality > 0.3);
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ==========================================================================
+   4. ARTWORK
+   ========================================================================== */
+const ICONS = {
+  more: '<circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  share: '<path d="M12 15V3.5M8 7l4-3.8L16 7M6.5 11H5v9.5h14V11h-1.5"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  camera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>', person: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>',
+  book: '<path d="M12 6.500C10 5 7 4.500 4 4.800v13.400c3-.3 6 .2 8 1.800 2-1.600 5-2.100 8-1.800V4.800c-3-.3-6 .2-8 1.700zM12 6.500V20"/>',
+  undo: '<path d="M8.500 5L4.500 9l4 4M5 9h9a5 5 0 010 10H9"/>', trash: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>',
+};
+const icon = (name, extra = "") => svg('<svg class="icon ' + extra + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + "</svg>");
+
+/* One drawing for every elephant. It is 124 wide, so in a row each trunk tip lands on the next tail. */
+function elephant(withGift) {
+  const trunk = "M100 14 C113 17 117 31 118 41 C118.600 47 122 49.500 127.500 47.500 L129 52 C120.500 56 113.500 51.500 112 43 C111 37 108 36.500 100 40 Z";
+  return svg('<svg class="elephant" viewBox="' + (withGift ? "0 -24 140 102" : "0 0 124 76") + '" aria-hidden="true">'
+    + '<path class="tail" d="M17 30 C10 34 9 43 4.500 50"/>'
+    + '<path class="far" d="M30 48 L45 50 L45.500 73 Q45.500 75 43.500 75 L35 75 Q33 75 33 73 Z M68 50 L82 48 L81.500 73 Q81.500 75 79.500 75 L71 75 Q69 75 69 73 Z"/>'
+    + (withGift ? '<path d="M103 27 C116 29 127 20 124 4" fill="none" stroke="var(--e)" stroke-width="9.500" stroke-linecap="round"/>' : '<path class="trunk body" d="' + trunk + '"/>')
+    + '<path class="body" d="M15 38 C14 18 33 9 54 9 C65 9 73 11 79 14 C85 6 99 5 106 13 C113 21 111 35 104 41 C100 45 96 46 92 46 L91.500 73 Q91.500 75.500 89 75.500 L79 75.500 Q76.500 75.500 76.500 73 L76 56 C67 59 52 59 41 57 L38.500 73 Q38 75.500 35.500 75.500 L25.500 75.500 Q23 75.500 23 73 L22 57 C18 52 15.500 45 15 38 Z"/>'
+    + '<path class="shade" d="M82 13 C71 12 66 22 68.500 34 C70.500 44 79 47 85 41 C91 34 91 17 82 13 Z"/>'
+    + '<circle cx="99" cy="21" r="1.700" fill="#14201c"/>'
+    + '<path d="M101 39.500 C104 44 108 45 111.500 43" fill="none" stroke="#fffdf4" stroke-width="2.800" stroke-linecap="round"/>'
+    + (withGift ? '<g><rect x="110" y="-19" width="28" height="23" fill="#b32a43"/><rect x="108" y="-23" width="32" height="7" fill="#c63a53"/><rect x="121.500" y="-23" width="5" height="27" fill="#f2c76b"/></g>' : "")
+    + "</svg>");
+}
+
+const paperClass = box => "k" + (box % 6);
+function wrappedBox(box, index = 0) {
+  const loop = '<path d="M50 50 C41 33 19 29 17 40.500 C15.500 52 36 56 50 50 Z" fill="var(--pb)"/><path d="M50 50 C41 33 19 29 17 40.500 C15.500 52 36 56 50 50 Z" fill="url(#satin-h)"/><path d="M44 47.500 C37 39.500 25.500 37 24 42 C23.500 47.500 35 50 44 47.500 Z" fill="#000" fill-opacity=".3"/>';
+  const end = '<path d="M49 51 L33 72 L39.500 71 L42 77 L53 54 Z" fill="var(--pb)"/><path d="M49 51 L33 72 L39.500 71 L42 77 L53 54 Z" fill="#000" fill-opacity=".1"/>';
+  const mirror = part => part + '<g transform="matrix(-1 0 0 1 100 0)">' + part + "</g>";
+  return h("span", { class: "art wrapped " + paperClass(box), style: "--i:" + index },
+    svg('<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--pa)"/><rect width="100" height="100" fill="url(#weave)"/>'
+      + '<rect x="42.500" width="15" height="100" fill="#000" fill-opacity=".12"/><rect y="42.500" width="100" height="15" fill="#000" fill-opacity=".12"/>'
+      + '<rect y="44" width="100" height="12" fill="var(--pb)"/><rect y="44" width="100" height="12" fill="url(#satin-h)"/><rect x="44" width="12" height="100" fill="var(--pb)"/><rect x="44" width="12" height="100" fill="url(#satin-v)"/>'
+      + mirror(end) + mirror(loop) + '<rect x="45" y="44.500" width="10" height="11" rx="2" fill="var(--pb)"/><rect x="45" y="44.500" width="10" height="11" rx="2" fill="url(#satin-v)"/><rect width="100" height="100" fill="url(#light)"/></svg>'),
+    h("span", { class: "tag" }, String(box)));
+}
+function giftPicture(id, gift, extra) {
+  const photo = gift.photo ? photoOf(id) : "";
+  return h("span", { class: "art " + paperClass(gift.box) },
+    photo ? h("img", { src: photo, alt: "" }) : h("span", { class: "words serif" }, gift.title), extra);
+}
+
+/* ==========================================================================
+   5. SHEETS (panels that slide up) AND MESSAGES
+   ========================================================================== */
+const app = document.getElementById("app");
+const sheet = document.getElementById("sheet");
+let closeTimer, revealTimer, toastTimer;
+
+/* kind: "move" closes itself when the game changes, "form" ignores taps outside it. */
+function openSheet(kind, ...content) {
+  clearTimeout(closeTimer);
+  clearTimeout(revealTimer);
+  sheet.classList.remove("closing");
+  sheet.dataset.kind = kind;
+  sheet.replaceChildren(...content);
+  if (!sheet.open) sheet.showModal ? sheet.showModal() : sheet.setAttribute("open", "");
+  sheet.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function closeSheet() {
+  if (!sheet.open) return;
+  clearTimeout(revealTimer);
+  sheet.dataset.kind = "";
+  sheet.classList.add("closing");
+  document.body.style.overflow = "";
+  closeTimer = setTimeout(() => { sheet.classList.remove("closing"); sheet.close ? sheet.close() : sheet.removeAttribute("open"); }, 180);
+}
+sheet.addEventListener("cancel", event => { event.preventDefault(); if (sheet.dataset.kind !== "form") closeSheet(); });
+sheet.addEventListener("click", event => {
+  const box = sheet.getBoundingClientRect();
+  const outside = event.target === sheet && (event.clientY < box.top || event.clientY > box.bottom || event.clientX < box.left || event.clientX > box.right);
+  if (outside && sheet.dataset.kind !== "form") closeSheet();
+});
+
+const button = (label, style, onclick, more) => h("button", { type: "button", class: "btn " + style, onclick, ...more }, label);
+const bar = (title, left, right) => h("div", { class: "bar" }, left || h("span"), h("h2", null, title), right || h("span"));
+const doneButton = () => h("button", { type: "button", onclick: closeSheet }, "Done");
+
+function ask(kind, { art, title, text, action, style = "primary", run }) {
+  openSheet(kind, h("div", { class: "pad" },
+    h("div", { class: "ask" }, art, h("h2", { class: "serif" }, title), text && h("p", null, text)),
+    h("div", { class: "stack" }, action && button(action, style, run), button(action ? "Cancel" : "Close", "plain", closeSheet))));
+}
+function toast(message) {
+  document.querySelector(".toast")?.remove();
+  clearTimeout(toastTimer);
+  /* Inside an open sheet the message has to live there, or the sheet would cover it. */
+  (sheet.open && !sheet.classList.contains("closing") ? sheet : document.body).append(h("div", { class: "toast", role: "status" }, message));
+  toastTimer = setTimeout(() => document.querySelector(".toast")?.remove(), 4500);
+}
+
+async function copyText(text, done) {
+  try { await navigator.clipboard.writeText(text); toast(done); }
+  catch { toast("Copying is blocked here. Press and hold the text instead."); }
+}
+async function shareInvite() {
+  const link = location.href;
+  if (navigator.share) {
+    try { return await navigator.share({ title: "White Elephant", text: "Join our white elephant gift exchange. I will send the password separately.", url: link }); }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  copyText(link, "Link copied. Paste it into a message to your family.");
+}
+
+/* ---------- Gift details, moves, and the reveal ---------- */
+function showBox(id) {
+  const g = state.game, gift = g.gifts[id], seq = g.seq, forOther = g.actor !== state.me;
+  ask("move", { art: wrappedBox(gift.box), title: "Box " + gift.box, text: forOther ? "You are choosing for " + nameOf(g.actor) + "." : "No peeking. Opening it ends your turn.",
+    action: forOther ? "Open for " + nameOf(g.actor) : "Open it", run: () => commitFrom(seq, game => openGift(game, id)) });
+}
+function showGift(id) {
+  const g = state.game, gift = g.gifts[id], seq = g.seq, final = g.phase === "final", photo = gift.photo && photoOf(id);
+  const allowed = canAct() && canSteal(g, id), owner = gift.holder === state.me ? "you" : nameOf(gift.holder);
+  const left = MAX_STEALS - gift.steals;
+  const facts = [gift.desc, "Box " + gift.box + ", with " + owner + ". " + (left > 0 ? "It can be stolen " + (left === 1 ? "one more time." : "two more times.") : "It is locked and cannot be stolen again.")];
+  if (canAct() && !final && id === g.blocked) facts.push("It was just taken from " + (g.actor === state.me ? "you" : nameOf(g.actor)) + ", so it is off limits this turn.");
+  const picture = photo ? h("span", { class: "art photo" }, h("img", { src: photo, alt: gift.title })) : giftPicture(id, gift);
+  openSheet(allowed ? "move" : "info", h("div", { class: "pad" },
+    h("div", { class: "ask" }, picture, h("h2", { class: "serif" }, gift.title), facts.filter(Boolean).map(line => h("p", null, line))),
+    h("div", { class: "stack" },
+      allowed && button((final ? "Swap with " : "Steal from ") + nameOf(gift.holder) + (g.actor === state.me ? "" : " for " + nameOf(g.actor)), "steal", () => commitFrom(seq, game => (final ? swapGift : stealGift)(game, id))),
+      button(allowed ? "Cancel" : "Close", "plain", closeSheet))));
+}
+async function showReveal(game) {
+  if (sheet.open && ["form", "info"].includes(sheet.dataset.kind)) return;
+  const { gift: id, by } = game.last, gift = game.gifts[id];
+  if (gift.photo && !state.photos[id]) {
+    const data = await Promise.race([state.store.getPhoto(id).catch(() => null), new Promise(done => setTimeout(done, 2500))]);
+    if (safePhoto(data)) state.photos[id] = safePhoto(data);
+    if (state.game?.seq !== game.seq || (sheet.open && sheet.dataset.kind !== "")) return;
+  }
+  const photo = gift.photo && state.photos[id];
+  openSheet("reveal", h("div", { class: "pad reveal" },
+    h("div", { class: "ask" }, photo ? h("span", { class: "art photo" }, h("img", { src: photo, alt: gift.title })) : giftPicture(id, { ...gift, photo: false }),
+      h("div", { class: "after" }, h("p", null, (by === state.me ? "You" : nameOf(by)) + " opened box " + gift.box), h("h2", { class: "serif" }, gift.title), gift.desc && h("p", null, gift.desc))),
+    button("Continue", "primary", closeSheet)));
+  revealTimer = setTimeout(closeSheet, 7000);
+}
+
+/* ---------- Menu, rules, people ---------- */
+const cell = (iconName, label, onclick, { sub, wine, chev = true, ...more } = {}) =>
+  h("button", { type: "button", class: "cell" + (wine ? " wine" : ""), onclick, ...more }, iconName && icon(iconName), h("span", { class: "main" }, label, sub && h("span", { class: "sub" }, sub)), chev && icon("chev", "chev"));
+const group = (title, cells, foot, extra = "") => h("section", { class: "group" }, title && h("h2", null, title), h("div", { class: "cells " + extra }, cells), foot && h("p", { class: "foot" }, foot));
+
+function showMenu() {
+  const g = state.game;
+  openSheet("menu", bar("Game", null, doneButton()), h("div", { class: "pad" },
+    group(null, [
+      cell("person", knowsMe() ? "Playing as " + nameOf(state.me) : "Choose your name", showWho),
+      state.store.kind === "shared" && cell("share", "Invite family", shareInvite, { chev: false }),
+      cell("book", "How to play", showRules),
+    ]),
+    group("Host", [
+      state.host && saved.get("we_pass_" + state.room) && h("div", { class: "cell" }, h("span", { class: "main" }, "Game password", h("span", { class: "sub", style: "user-select:all;-webkit-user-select:all" }, saved.get("we_pass_" + state.room)))),
+      h("button", { type: "button", class: "cell", role: "switch", "aria-checked": String(state.host), title: "For the person running the game", onclick: () => { setHost(!state.host); showMenu(); } },
+        h("span", { class: "main" }, "This device is the host"), h("span", { class: "switch" })),
+      state.host && g?.prev && cell("undo", "Undo the last move", () => { const seq = g.seq; ask("move", { title: "Undo the last move?", text: eventText(g), action: "Undo it", run: () => commitFrom(seq, undoMove) }); }, { chev: false }),
+      state.host && g && cell("trash", "Start over", () => ask("info", { title: "Start over?", text: "The order and all moves are cleared. Everyone's gifts stay.", action: "Start over", style: "steal", run: () => { closeSheet(); attempt(state.store.resetGame()); } }), { chev: false, wine: true }),
+    ], "The host starts the game, can take a turn for anyone who needs help, and can undo a mistake.")));
+}
+function showRules() {
+  const steps = [
+    "Shake up the elephants to get a random order.",
+    "When your elephant turns gold and lifts its trunk, it is your turn. Open a wrapped box, or steal a gift that is already open.",
+    "If someone steals your gift, you go again right away. You cannot take back the gift you just lost.",
+    "A gift can be stolen two times. Then it is locked.",
+    "When every box is open, the person who went first may keep their gift or swap it. That ends the game.",
+    "Everyone gives or sends the gift they brought to the person who won it.",
+  ];
+  openSheet("info", bar("How to play", null, doneButton()), h("div", { class: "pad" }, h("ol", { class: "cells steps" }, steps.map((text, i) => h("li", null, h("b", null, String(i + 1)), h("span", null, text))))));
+}
+function showWho() {
+  const people = state.game ? state.game.order.map(id => ({ id, name: nameOf(id) })) : state.players;
+  openSheet("info", bar("Who are you?", null, doneButton()), h("div", { class: "pad" },
+    people.length ? group(null, people.map(p => h("button", { type: "button", class: "cell", onclick: () => { setMe(p.id); closeSheet(); } }, h("span", { class: "main" }, p.name), p.id === state.me && icon("check"))), "Pick the person using this device.")
+      : h("p", { class: "dim" }, "No one has joined yet. Add your gift first.")));
+}
+function showPerson(p) {
+  if (p.id === state.me) return showGiftForm(p);
+  openSheet("info", bar(p.name, null, doneButton()), h("div", { class: "pad" },
+    group(null, [cell("person", "This is me", () => { setMe(p.id); closeSheet(); }, { chev: false }), cell("book", "Help " + p.name + " with their gift", () => showGiftForm(p))], "Helping shows you their secret gift."),
+    state.host && group(null, [cell("trash", "Remove " + p.name, () => { closeSheet(); attempt(state.store.removePlayer(p.id)); }, { wine: true, chev: false })])));
+}
+
+/* ---------- Forms ---------- */
+const input = (id, value, more) => h("input", { type: "text", id, value: value || "", maxlength: "80", ...more });
+const field = (label, control) => h("label", { class: "field" }, h("span", null, label), control);
+
+/* Form shell: Cancel and Save in the bar, errors at the top, no double saving. */
+function openForm(title, content, save) {
+  const error = h("p", { class: "error", role: "alert", hidden: true }), submit = h("button", { type: "submit" }, "Save");
+  const fail = message => { error.textContent = message; error.hidden = false; sheet.scrollTop = 0; };
+  openSheet("form", h("form", { novalidate: true, onsubmit: async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true; submit.textContent = "Saving";
+    try { const problem = await save(); if (problem) fail(problem); else closeSheet(); } catch (e) { fail(explain(e)); }
+    submit.disabled = false; submit.textContent = "Save";
+  } }, bar(title, h("button", { type: "button", onclick: closeSheet }, "Cancel"), submit), h("div", { class: "pad" }, error, content(fail))));
+}
+/* Leaves out the id, which is the record's key, and any shipping address saved by an earlier version. */
+function recordOf(p, changes) { const { id, addr, address, ...rest } = { ...p, ...changes }; return rest; }
+
+function cleanLink(text) {
+  if (!text) return "";
+  const url = (/^https?:\/\//i.test(text) ? text : "https://" + text).replace(/^http:/i, "https:");
+  return /^https:\/\/[^\s.]+\.\S+$/.test(url) ? url : null;
+}
+function showGiftForm(existing, { asMe = false } = {}) {
+  if (state.game) return; /* gifts are fixed once the game starts */
+  const p = existing || {};
+  const name = input("f-name", p.name, { maxlength: "40", autocomplete: asMe ? "name" : "off" });
+  const title = input("f-gift", p.giftTitle, { placeholder: "Popcorn maker" });
+  const desc = h("textarea", { id: "f-desc", rows: "2", maxlength: "300", placeholder: "Optional. Leave out the price." });
+  desc.value = p.giftDesc || "";
+  const link = input("f-link", p.giftUrl, { maxlength: "900", inputmode: "url", autocapitalize: "off", autocorrect: "off", placeholder: "Optional" });
+  let photo; /* undefined: unchanged. "": removed. Otherwise: the new picture. */
+  const preview = h("img", { alt: "Your gift", hidden: true }), prompt = h("span", { class: "stack", style: "align-items:center;gap:4px" }, icon("camera"), "Add a photo");
+  const removeCell = h("button", { type: "button", class: "cell wine", hidden: true, onclick: () => { photo = ""; file.value = ""; show(""); } }, h("span", { class: "main" }, "Remove photo"));
+  const show = data => { if (data) preview.src = data; preview.hidden = removeCell.hidden = !data; prompt.hidden = !!data; };
+  const file = h("input", { type: "file", id: "f-photo", accept: "image/*", "aria-label": "Add a photo of the gift" });
+  if (p.hasPhoto) state.store.getPhoto(p.id).then(data => { if (photo === undefined) show(safePhoto(data)); }, () => {});
+
+  openForm(existing ? (p.id === state.me ? "Your gift" : p.name + "'s gift") : asMe ? "Your gift" : "Add someone", fail => {
+    file.onchange = async () => {
+      if (!file.files[0]) return;
+      try { photo = await shrinkPhoto(file.files[0]); show(photo); } catch { fail("That picture could not be read. Try a different one, or take a screenshot of it."); }
+    };
+    return [
+      group(null, [field(asMe || p.id === state.me ? "Your name" : "Name", name)]),
+      group("The gift", [h("label", { class: "picker" }, prompt, preview, file), removeCell, field("What is it?", title), field("Description", desc)], "This stays hidden until the box is opened. Not bought yet? Use a screenshot from the store with the price cropped out."),
+      group("Private link", [field("Store link", link)], "Shown only to you after the game, so you can order the gift."),
+    ];
+  }, async () => {
+    const url = cleanLink(link.value.trim());
+    if (!name.value.trim()) return "Please add a name.";
+    if (!title.value.trim()) return "Please say what the gift is. A few words is plenty.";
+    if (url === null) return "That store link does not look right. Copy it from the web page and paste it again.";
+    if (state.game) return "The game has already started, so gifts can no longer change.";
+    const id = p.id || "p" + randomId(10);
+    if (photo !== undefined) { await state.store.savePhoto(id, photo); delete state.photos[id]; }
+    await state.store.savePlayer(id, recordOf(p, { name: name.value.trim(), giftTitle: title.value.trim(), giftDesc: desc.value.trim(), giftUrl: url,
+      hasPhoto: photo === undefined ? !!p.hasPhoto : !!photo, at: p.at || Date.now() }));
+    if (asMe) setMe(id);
+  });
+}
+
+/* ==========================================================================
+   6. SCREENS. Each returns the page for the current state.
+   ========================================================================== */
+const canAct = () => state.online && !state.busy && (state.host || state.game?.actor === state.me);
+
+function page({ where, mini, stage, content, bottom }) {
+  return [
+    h("header", { class: "nav", "data-key": "nav" }, h("div", { class: "wrap" }, h("span", { class: "where" }, where), h("span", { class: "mini" }, mini),
+      state.store && h("button", { type: "button", "aria-label": "Game menu", title: "Your name, how to play, and host tools", onclick: showMenu }, icon("more")))),
+    !state.online && state.gotGame && h("div", { class: "offline", role: "status", "data-key": "offline" }, "Reconnecting. Your game is safe."),
+    h("section", { class: "stage", "data-key": "stage" }, stage),
+    h("main", { class: "wrap", "data-key": "main" }, state.fatal && h("p", { class: "error" }, state.fatal), content),
+    bottom && h("div", { class: "bottom", "data-key": "bottom" }, h("div", { class: "wrap" }, bottom)),
+  ];
+}
+const cover = (title, text) => h("div", { class: "wrap cover", "data-key": "cover" }, elephant(true), h("h1", { class: "serif" }, title), h("p", null, text));
+
+function eventText(g) {
+  const last = g.last, gift = last && g.gifts[last.gift];
+  const who = id => (id === state.me ? "You" : nameOf(id)), whom = id => (id === state.me ? "you" : nameOf(id));
+  switch (last?.t) {
+    case "open": return who(last.by) + " opened " + gift.title + ".";
+    case "steal": return who(last.by) + " stole " + gift.title + " from " + whom(last.from) + ".";
+    case "swap": return who(last.by) + " swapped with " + whom(last.from) + " for " + gift.title + ".";
+    case "keep": return who(last.by) + " kept " + (gift ? gift.title : "their gift") + ".";
+    case "undo": return "The last move was undone.";
+    default: return "";
+  }
+}
+
+function welcomeScreen() {
+  const box = h("textarea", { id: "config", class: "paste", spellcheck: "false", autocapitalize: "off", "aria-label": "Firebase database address", placeholder: "https://your-project-default-rtdb.firebaseio.com" });
+  const recent = saved.get("we_last");
+  return page({
+    where: "", mini: "White Elephant",
+    stage: cover("White Elephant", "A gift exchange for families who are far apart."),
+    content: [
+      recent && group("Your family's game", [cell("person", "Return to your game", () => { location.hash = recent; })]),
+      h("section", { class: "group" }, h("h2", null, "Host a new game"), box, h("p", { class: "foot" }, "Paste your Firebase database address. You do this once, then share the link it makes.")),
+      group("Choose a game password", [field("Password", input("new-password", "", { autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", placeholder: "Four random words work well" }))], "At least 12 characters. Everyone needs it to get in, and it cannot be recovered, so write it down."),
+      state.setupError && h("p", { class: "error", role: "alert" }, state.setupError),
+      h("div", { class: "stack" }, button("Create the game", "primary", () => createGame(document.getElementById("config").value, document.getElementById("new-password").value), { disabled: state.busy }), button("Play on one shared device", "plain", () => connect(deviceStore(), "local"))),
+      h("p", { class: "dim small" }, "Were you invited? Open the full link the host sent you."),
+    ],
+  });
+}
+function lockScreen() {
+  const enter = () => tryPassword(document.getElementById("password").value);
+  return page({
+    where: "", mini: "White Elephant",
+    stage: cover("White Elephant", "This game is private. Enter the password from your host."),
+    content: [
+      group(null, [field("Game password", input("password", "", { autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", enterkeyhint: "go", onkeydown: event => { if (event.key === "Enter") enter(); } }))], "Capital letters do not matter. This device will remember it."),
+      state.lockError && h("p", { class: "error", role: "alert" }, state.lockError),
+      button(state.busy ? "Checking" : "Enter", "primary", enter, { disabled: state.busy }),
+    ],
+  });
+}
+function loadingScreen() {
+  return page({ where: "", mini: "White Elephant", stage: cover("White Elephant", state.slow ? "" : "Getting the game ready."),
+    content: state.slow && !state.fatal && h("p", { class: "error" }, "The game is not answering. Check your internet connection. Host: check that the Realtime Database exists and its rules are published.") });
+}
+
+function setupScreen() {
+  const people = state.players, waiting = people.filter(p => !isReady(p)), mine = player(state.me), shared = state.store.kind === "shared";
+  const canStart = people.length >= 2 && !waiting.length;
+  const status = p => {
+    if (!isReady(p)) return h("span", { class: "sub wine-text" }, "Needs a gift");
+    return h("span", { class: "sub" }, p.hasPhoto ? "Gift ready" : "Gift ready, no photo yet");
+  };
+  let bottom;
+  if (!mine) bottom = button("Add my gift", "primary", () => showGiftForm(null, { asMe: true }));
+  else if (state.host && canStart) bottom = button("Line up the elephants", "primary", () => ask("info", { title: "Start with " + people.length + " people?", text: "No one can join or change a gift after this.", action: "Line them up", run: () => { closeSheet(); commit(newGame(state.players, Math.random)); } }), { disabled: state.busy || !state.online });
+  else if (state.host && shared) bottom = button("Invite family", "primary", shareInvite);
+  else bottom = h("p", null, state.host ? "Add at least two people to start." : "You are in. The host will start the game.");
+  return page({
+    where: "", mini: "White Elephant",
+    stage: cover("White Elephant", "Bring one gift. Keep it secret. Leave with something you did not see coming."),
+    content: [
+      group(people.length ? plural(people.length, "person", "people") + " playing" : "Who is playing", [
+        people.map(p => h("button", { type: "button", class: "cell", "data-key": p.id, onclick: () => showPerson(p) }, h("span", { class: "main" }, p.name + (p.id === state.me ? " (you)" : ""), status(p)), isReady(p) ? icon("check") : icon("chev", "chev"))),
+        cell("plus", "Add someone else", () => showGiftForm(null), { chev: false, "data-key": "add", title: "For someone without a phone, or who needs a hand" }),
+      ], people.length ? (waiting.length ? "Waiting for " + waiting.map(p => p.name).join(", ") + "." : "") : "People appear here as they join."),
+      group(null, [shared && mine && cell("share", "Invite family", shareInvite, { chev: false }), cell("book", "How to play", showRules)]),
+    ],
+    bottom,
+  });
+}
+
+/* The elephants in picking order, trunk to tail. */
+function elephantLine(g, playing) {
+  return h("ol", { class: "line" + (state.arriving ? " arrive" : ""), "data-key": "line", "aria-label": "Picking order" }, g.order.map((id, i) => {
+    const now = playing && id === g.actor, held = giftHeldBy(g, id);
+    return h("li", { "data-key": id, class: now ? "now" : playing && g.phase === "playing" && i < g.turn ? "done" : "", style: "--i:" + i, "aria-current": now && "true",
+      title: playing ? nameOf(id) + (held ? " has " + g.gifts[held].title : " has not picked yet") : null }, elephant(), h("span", { class: "name" }, (i + 1) + ". " + nameOf(id)));
+  }));
+}
+
+function startShuffle(order) {
+  state.shuffling = order;
+  render();
+  const items = [...app.querySelectorAll(".herd li")], spots = items.map(el => [el.offsetLeft, el.offsetTop]);
+  let round = 0;
+  const step = () => {
+    if (!state.shuffling) return;
+    if (round++ === 9 || matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      state.shuffling = null;
+      state.arriving = true;
+      render();
+      return setTimeout(() => { state.arriving = false; render(); }, order.length * 150 + 900);
+    }
+    const seats = shuffle(items.map((_, i) => i), Math.random);
+    items.forEach((el, i) => {
+      const [x, y] = spots[seats[i]];
+      el.style.transform = "translate(" + (x - spots[i][0]) + "px," + (y - spots[i][1]) + "px) rotate(" + (round % 2 ? -9 : 9) + "deg)";
+    });
+    setTimeout(step, 260);
+  };
+  requestAnimationFrame(step);
+}
+function lineupScreen() {
+  const g = state.game, mixed = g.shaken && !state.shuffling;
+  if (!mixed) {
+    const order = state.shuffling || g.order;
+    return page({
+      where: plural(order.length, "player", "players"), mini: "The lineup",
+      stage: h("div", { class: "wrap", "data-key": "herd" }, h("h1", { class: "serif" }, state.shuffling ? "Mixing" : "Everyone is here"), h("p", null, state.shuffling ? "Hold on to your trunks." : "Shake up the elephants to see who goes first."),
+        h("ul", { class: "herd" + (state.shuffling ? " mixing" : "") }, order.map(id => h("li", { "data-key": id }, elephant(), h("span", { class: "name" }, nameOf(id)))))),
+      bottom: button("Shake up the elephants", "primary", () => commit(shakeOrder(state.game, Math.random)), { disabled: state.busy || !!state.shuffling || !state.online }),
+    });
+  }
+  return page({
+    where: plural(g.order.length, "player", "players"), mini: "The lineup",
+    stage: [h("div", { class: "wrap", "data-key": "order" }, h("h1", { class: "serif" }, g.order[0] === state.me ? "You go first" : nameOf(g.order[0]) + " goes first"), h("p", null, "Everyone follows in this order.")), elephantLine(g, false)],
+    content: group("Picking order", g.order.map((id, i) => h("div", { class: "cell", style: "--i:" + i }, h("span", { class: "num" }, String(i + 1)), h("span", { class: "main" }, nameOf(id) + (id === state.me ? " (you)" : "")))), null, state.arriving ? "arrive" : ""),
+    bottom: button("Start opening gifts", "primary", () => commit(beginPlay(state.game)), { disabled: state.busy || state.arriving || !state.online }),
+  });
+}
+
+function giftTile(g, id, index) {
+  const gift = g.gifts[id], act = canAct(), final = g.phase === "final";
+  if (!gift.holder) {
+    const allowed = act && !final;
+    return h("li", { class: "gift", "data-key": id + "-wrapped" },
+      h("button", { type: "button", class: "open-area", disabled: !allowed, "aria-label": "Box " + gift.box + ", wrapped", onclick: () => showBox(id) }, wrappedBox(gift.box, index)),
+      allowed && button("Open box " + gift.box, "slim", () => showBox(id)));
+  }
+  const locked = gift.steals >= MAX_STEALS, mine = gift.holder === state.me, last = g.last;
+  const badge = locked ? h("span", { class: "badge", title: "Stolen twice, so it stays put" }, icon("lock"), "Locked") : gift.steals ? h("span", { class: "badge", title: "A gift locks after two steals" }, "1 steal left") : null;
+  return h("li", { class: "gift" + (last?.gift === id && last.t !== "keep" ? " just" : ""), "data-key": id + "-" + gift.holder },
+    h("button", { type: "button", class: "open-area", onclick: () => showGift(id) }, giftPicture(id, gift, badge), h("span", null, h("span", { class: "label" }, gift.title), h("span", { class: "owner" }, mine ? "Yours" : nameOf(gift.holder)))),
+    act && canSteal(g, id) && button(final ? "Swap" : "Steal", "slim steal-soft", () => showGift(id)));
+}
+function playScreen() {
+  const g = state.game, final = g.phase === "final", mine = g.actor === state.me, who = nameOf(g.actor);
+  const title = mine ? "Your turn" : who + (/s$/i.test(who) ? "' turn" : "'s turn");
+  const stealable = Object.keys(g.gifts).some(id => canSteal(g, id));
+  const subject = mine ? "You" : who;
+  const guide = final ? subject + " went first, so " + (mine ? "you get" : "they get") + " the last move: keep or swap."
+    : mine ? (stealable ? "Open a box, or steal a gift you like." : "Pick any box to open.") : state.host ? "Tap for " + who + " if they need a hand." : "Waiting for " + who + " to choose.";
+  let bottom;
+  if (final && (mine || state.host)) bottom = button(mine ? "Keep my gift" : "Keep for " + who, "primary", () => { const seq = g.seq; ask("move", { title: "Keep " + g.gifts[giftHeldBy(g, g.actor)].title + "?", text: "This ends the game. Everyone keeps what they have.", action: "Keep it", run: () => commitFrom(seq, keepGift) }); }, { disabled: !canAct() });
+  else if (!knowsMe()) bottom = button("Choose your name to play", "primary", showWho);
+  return page({
+    where: final ? "Last move" : "Turn " + (g.turn + 1) + " of " + g.order.length, mini: title,
+    stage: [h("div", { class: "wrap", "data-key": "turn" }, h("h1", { class: "serif" + (mine ? " mine" : "") }, title), h("p", { "aria-live": "polite" }, guide), eventText(g) && h("p", { class: "event" }, eventText(g))), elephantLine(g, true)],
+    content: h("section", { class: "group" }, h("h2", null, "Gifts"), h("ul", { class: "gifts" }, Object.keys(g.gifts).sort((a, b) => g.gifts[a].box - g.gifts[b].box).map((id, i) => giftTile(g, id, i)))),
+    bottom,
+  });
+}
+
+function shipCard(g, giftId) {
+  const gift = g.gifts[giftId], winner = gift.holder;
+  const link = giftId === state.me && safeLink(player(giftId)?.giftUrl);
+  return [
+    group(null, [
+      h("div", { class: "cell" }, h("span", { class: "main" }, h("span", { class: "sub" }, "Gift"), gift.title)),
+      h("div", { class: "cell" }, h("span", { class: "main" }, h("span", { class: "sub" }, "Goes to"), nameOf(winner))),
+    ], "Ask " + nameOf(winner) + " directly where to send it."),
+    link && h("a", { class: "btn primary", href: link, target: "_blank", rel: "noopener noreferrer" }, "Order the gift"),
+  ];
+}
+function doneScreen() {
+  const g = state.game, inGame = knowsMe(), won = inGame && giftHeldBy(g, state.me), sending = inGame && g.gifts[state.me], kept = won === state.me;
+  return page({
+    where: "Finished", mini: "That's a wrap",
+    stage: h("div", { class: "wrap", "data-key": "done" }, h("h1", { class: "serif" }, "That's a wrap"), h("p", null, eventText(g)), inGame && h("p", { class: "event" }, kept ? "You ended up with the gift you brought, so there is nothing to send." : "One thing left to do: send your gift.")),
+    content: [
+      won && h("section", { class: "group", "data-key": "won" }, h("h2", null, "You won"), h("div", { class: "gifts" }, h("div", { class: "gift" }, h("button", { type: "button", class: "open-area", onclick: () => showGift(won) }, giftPicture(won, g.gifts[won]), h("span", null, h("span", { class: "label" }, g.gifts[won].title), h("span", { class: "owner" }, kept ? "Your own gift" : "From " + nameOf(won))))))),
+      sending && !kept && h("section", { class: "group stack", "data-key": "send" }, h("h2", { style: "margin-bottom:0" }, "You are sending"), shipCard(g, state.me)),
+      !inGame && button("Choose your name", "primary", showWho),
+      group("Who sends to whom", g.order.map(id => {
+        const text = [nameOf(id) + (g.gifts[id].holder === id ? " kept their own" : " to " + nameOf(g.gifts[id].holder)), h("span", { class: "sub" }, g.gifts[id].title)];
+        return h("div", { class: "cell" }, h("span", { class: "main" }, text));
+      }), null),
+    ],
+  });
+}
+
+/* ==========================================================================
+   7. RENDERING. Updates the page in place, so scrolling, focus and motion
+      survive when someone else makes a move.
+   ========================================================================== */
+function morph(from, to) {
+  if (from.nodeType === Node.TEXT_NODE) { if (from.data !== to.data) from.data = to.data; return; }
+  for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+  for (const { name, value } of to.attributes) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
+  from.onclick = to.onclick;
+  from.onkeydown = to.onkeydown;
+  morphChildren(from, [...to.childNodes]);
+}
+function morphChildren(parent, wanted) {
+  const keyOf = node => (node.dataset ? node.dataset.key : undefined);
+  wanted.forEach((node, i) => {
+    const here = parent.childNodes[i], key = keyOf(node);
+    const match = key ? [...parent.childNodes].find(n => keyOf(n) === key) : here && !keyOf(here) ? here : null;
+    if (match && match.nodeName === node.nodeName) {
+      if (match !== here) parent.insertBefore(match, here || null);
+      morph(match, node);
+    } else parent.insertBefore(node, here || null);
+  });
+  while (parent.childNodes.length > wanted.length) parent.lastChild.remove();
+}
+
+let shownScreen = "", shownActor = "";
+function render() {
+  const g = state.game;
+  const [name, screen] = state.locked ? (state.locked.opening ? ["loading", loadingScreen] : ["lock", lockScreen]) : !state.store ? ["welcome", welcomeScreen] : !(state.gotPlayers && state.gotGame) ? ["loading", loadingScreen]
+    : !g ? ["setup", setupScreen] : g.phase === "lineup" ? ["lineup", lineupScreen] : g.phase === "done" ? ["done", doneScreen] : ["play", playScreen];
+  morphChildren(app, screen().flat(9).filter(Boolean));
+  if (name !== shownScreen) { shownScreen = name; shownActor = ""; scrollTo(0, 0); }
+  if (name === "play" && shownActor !== g.actor) {
+    shownActor = g.actor;
+    const line = app.querySelector(".line"), now = line.querySelector(".now");
+    if (now) line.scrollTo({ left: now.offsetLeft - line.offsetLeft - (line.clientWidth - now.clientWidth) / 2, behavior: "smooth" });
+  }
+}
+addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 64), { passive: true });
+
+/* ==========================================================================
+   8. STARTING UP. The game link carries the database address and a private
+      room code after the # sign.
+   ========================================================================== */
+const DATABASE = /https:\/\/[A-Za-z0-9.-]+\.(?:firebaseio\.com|firebasedatabase\.app)/;
+
+async function createGame(text, password) {
+  const databaseURL = text.match(DATABASE)?.[0];
+  if (!databaseURL) {
+    state.setupError = "That does not include a database address. It starts with https:// and ends with firebaseio.com or firebasedatabase.app.";
+    return render();
+  }
+  if (tidyPassword(password).length < 12) { state.setupError = "Choose a longer password, at least 12 characters. Four random words work well."; return render(); }
+  state.busy = true; state.setupError = "";
+  render();
+  const room = randomId(16);
+  saved.set("we_key_" + room, await keyFromPassword(password, room));
+  saved.set("we_pass_" + room, password.trim());
+  saved.set("we_host_" + room, "1");
+  location.hash = "g=" + btoa(JSON.stringify({ c: { databaseURL }, r: room })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function readLink() {
+  const code = location.hash.match(/g=([A-Za-z0-9_-]+)/)?.[1];
+  if (!code) return null;
+  const { c, r } = JSON.parse(atob(code.replace(/-/g, "+").replace(/_/g, "/")));
+  if (c.databaseURL.match(DATABASE)?.[0] !== c.databaseURL || !/^[a-z0-9]{8,}$/.test(r)) throw new Error("bad link");
+  return { databaseURL: c.databaseURL, room: r };
+}
+function openLink({ databaseURL, room }) {
+  const key = saved.get("we_key_" + room);
+  state.locked = { database: firebase.initializeApp({ databaseURL }).database(), room, opening: !!key };
+  render();
+  if (!key) return;
+  unlock(key).catch(error => {
+    state.locked.opening = false;
+    if (error?.code !== "password") state.lockError = explain(error);
+    render();
+  });
+}
+function start() {
+  try {
+    const link = readLink();
+    if (link && typeof firebase === "undefined") state.setupError = "The game could not load. Check your internet connection and open the link again.";
+    else if (link) { saved.set("we_last", location.hash.slice(1)); return openLink(link); }
+  } catch { state.setupError = "That game link is incomplete. Ask the host to send it again."; }
+  render();
+}
+addEventListener("hashchange", () => location.reload());
+start();
+</script>
+</body>
+</html>
