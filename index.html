@@ -129,6 +129,7 @@ button.cell:active{background:var(--tint-soft)}
 .art .words{display:grid;place-items:center;height:100%;padding:14px;text-align:center;background:var(--pa);color:var(--pb);font-size:25px;overflow-wrap:anywhere}
 .art .badge{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:5px;background:rgba(16,24,21,.82);color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;font-weight:600}
 .art .badge .icon{width:13px;height:13px;stroke-width:2.4}
+.art .count{position:absolute;right:8px;bottom:8px;background:rgba(16,24,21,.82);color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;font-weight:600}
 .gift .label{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere} .gift .owner{display:block;font-size:15px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
 .gift > .btn{margin-top:auto}
 .gift.just .art{animation:settle .6s var(--ease)}
@@ -148,8 +149,11 @@ dialog.closing{animation:sheet .2s ease-in reverse forwards}
 .pad{display:flex;flex-direction:column;gap:20px;padding:20px var(--gutter-r) calc(24px + env(safe-area-inset-bottom,0px)) var(--gutter-l)}
 .ask{text-align:center} .ask .serif{font-size:32px} .ask p{margin-top:8px;color:var(--dim)}
 .ask .art{width:min(56vw,230px);margin:4px auto 20px} .ask .art.photo{width:100%;aspect-ratio:auto;max-height:52vh} .ask .art.photo img{max-height:52vh;object-fit:contain}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;height:min(46vh,358px);background:var(--cell);border-radius:3px} .strip::-webkit-scrollbar{display:none}
+.strip img{flex:0 0 100%;min-width:0;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
+.thumbs{display:flex;justify-content:center;gap:10px;margin:12px 0 18px} .thumbs button{width:56px;height:56px;border-radius:4px;overflow:hidden;opacity:.55;transition:opacity .2s} .thumbs button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tint)} .thumbs img{display:block;width:100%;height:100%;object-fit:cover}
 .stack{display:flex;flex-direction:column;gap:10px}
-.reveal .art{animation:unwrap .9s var(--ease) both} @keyframes unwrap{from{opacity:0;transform:scale(.72) rotate(-5deg)}}
+.reveal .art,.reveal .strip{animation:unwrap .9s var(--ease) both} @keyframes unwrap{from{opacity:0;transform:scale(.72) rotate(-5deg)}}
 .reveal .after{animation:rise .6s var(--ease) .45s both}
 .steps li{display:flex;gap:14px;padding:14px 16px} .steps b{font:400 26px/1 var(--display);color:var(--tint);width:16px;font-variant-numeric:lining-nums}
 
@@ -158,9 +162,12 @@ dialog.closing{animation:sheet .2s ease-in reverse forwards}
 .field input,.field textarea,.paste{display:block;width:100%;border:0;background:none;padding:2px 0;font-size:17px;outline:0;border-radius:0;resize:none}
 .field:focus-within{box-shadow:inset 3px 0 0 var(--tint)} ::placeholder{color:var(--dim);opacity:.75}
 .pair{display:grid;grid-template-columns:1fr 1fr} .pair > * + *{border-left:1px solid var(--line)}
-.picker{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;color:var(--tint);font-weight:600;cursor:pointer;text-align:center}
-.picker:focus-within{outline:3px solid var(--gold);outline-offset:-3px} .picker input{position:absolute;inset:0;opacity:0;cursor:pointer} .picker .icon{width:32px;height:32px;stroke-width:1.5}
-.picker img{display:block;width:100%;max-height:300px;object-fit:contain}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px}
+.photos > *{position:relative;aspect-ratio:1;border-radius:4px;min-width:0} .photos img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+.photos button{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:5px} .photos button span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(16,24,21,.82);color:#fff;font-size:18px;line-height:1}
+.picker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--tint-soft);color:var(--tint);font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+.picker.first{grid-column:1/-1;aspect-ratio:auto;min-height:130px;font-size:17px}
+.picker:focus-within{outline:3px solid var(--gold);outline-offset:2px} .picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer} .picker .icon{width:30px;height:30px;stroke-width:1.5}
 .error{background:var(--wine-soft);color:var(--wine);border-radius:var(--r);padding:12px 16px;font-size:15px;font-weight:500}
 .paste{background:var(--cell);border-radius:var(--r);padding:14px 16px;min-height:104px} .paste:focus{box-shadow:inset 0 0 0 2px var(--tint)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:20;transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 18px;border:0;border-radius:var(--r);background:#1b2622;color:#fff;font-size:15px;font-weight:500;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);animation:rise .3s var(--ease)}
@@ -335,7 +342,10 @@ function svg(markup) {
 const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 const randomId = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), b => (b % 36).toString(36)).join("");
 const safeLink = url => (typeof url === "string" && url.startsWith("https://") ? url : "");
-const safePhoto = data => (typeof data === "string" && /^data:image\/(jpeg|png);base64,/.test(data) ? data : "");
+const MAX_PHOTOS = 3;
+const isPhoto = data => (typeof data === "string" && /^data:image\/(jpeg|png);base64,/.test(data));
+/* A gift saved before there could be several photos holds one picture instead of a list. */
+const photoList = data => [].concat(data || []).filter(isPhoto).slice(0, MAX_PHOTOS);
 const player = id => state.players.find(p => p.id === id);
 const nameOf = id => state.game?.people[id]?.name || player(id)?.name || "Someone";
 const isReady = p => !!(p.name && p.giftTitle);
@@ -348,7 +358,7 @@ function setHost(on) { state.host = on; saved.set("we_host_" + state.room, on ? 
    3. STORAGE. Two interchangeable stores: Firebase, or this device only.
    ========================================================================== */
 const TIMEOUT = 12000;
-const withTimeout = promise => Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail({ code: "timeout" }), TIMEOUT))]);
+const withTimeout = (promise, wait = TIMEOUT) => Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail({ code: "timeout" }), wait))]);
 
 /* The game password never leaves the device. It is turned into a key that scrambles
    everything (AES-256) before it is saved, so the database alone reveals nothing. */
@@ -392,8 +402,8 @@ function firebaseStore(database, room, cipher) {
         try { game(value && await cipher.open("game", value.data)); } catch { error({ code: "unreadable" }); }
       }), error);
     },
-    getPhoto: id => at("photos/" + id).once("value").then(s => s.val() && cipher.open("photos/" + id, s.val())),
-    savePhoto: async (id, data) => withTimeout(at("photos/" + id).set(data ? await cipher.seal("photos/" + id, data) : null)),
+    getPhotos: id => at("photos/" + id).once("value").then(s => s.val() && cipher.open("photos/" + id, s.val())),
+    savePhotos: async (id, list) => withTimeout(at("photos/" + id).set(list.length ? await cipher.seal("photos/" + id, list) : null), 45000),
     savePlayer: async (id, data) => withTimeout(at("players/" + id).set(await cipher.seal("players/" + id, data))),
     removePlayer: id => withTimeout(Promise.all([at("players/" + id).remove(), at("photos/" + id).remove()])),
     resetGame: () => withTimeout(at("game").remove()),
@@ -427,8 +437,8 @@ function deviceStore() {
   return {
     kind: "device",
     watch(handlers) { on = handlers; announce(); },
-    getPhoto: async id => data.photos[id] || null,
-    savePhoto: (id, photo) => change(() => { if (photo) data.photos[id] = photo; else delete data.photos[id]; }),
+    getPhotos: async id => data.photos[id] || null,
+    savePhotos: (id, list) => change(() => { if (list.length) data.photos[id] = list; else delete data.photos[id]; }),
     savePlayer: (id, p) => change(() => { data.players[id] = p; }),
     removePlayer: id => change(() => { delete data.players[id]; delete data.photos[id]; }),
     resetGame: () => change(() => { data.game = null; }),
@@ -527,12 +537,12 @@ function commitFrom(seq, move) {
 }
 const attempt = promise => promise.catch(error => toast(explain(error)));
 
-function photoOf(giftId) {
+function photosOf(giftId) {
   if (!(giftId in state.photos)) {
-    state.photos[giftId] = "";
-    state.store.getPhoto(giftId).then(data => { state.photos[giftId] = safePhoto(data); render(); }, () => { delete state.photos[giftId]; });
+    state.photos[giftId] = [];
+    state.store.getPhotos(giftId).then(data => { state.photos[giftId] = photoList(data); render(); }, () => { delete state.photos[giftId]; });
   }
-  return state.photos[giftId];
+  return state.photos[giftId] || [];
 }
 
 /* Shrinks a photo so it is quick to load and small enough for the database. */
@@ -551,7 +561,7 @@ async function shrinkPhoto(file) {
     pen.fillRect(0, 0, canvas.width, canvas.height);
     pen.drawImage(image, 0, 0, canvas.width, canvas.height);
     let quality = 0.8, data;
-    do { data = canvas.toDataURL("image/jpeg", quality); quality -= 0.1; } while (data.length > 350000 && quality > 0.3);
+    do { data = canvas.toDataURL("image/jpeg", quality); quality -= 0.1; } while (data.length > 260000 && quality > 0.3);
     return data;
   } finally { URL.revokeObjectURL(url); }
 }
@@ -597,9 +607,10 @@ function wrappedBox(box, index = 0) {
     h("span", { class: "tag" }, String(box)));
 }
 function giftPicture(id, gift, extra) {
-  const photo = gift.photo ? photoOf(id) : "";
+  const photos = gift.photo ? photosOf(id) : [];
   return h("span", { class: "art " + paperClass(gift.box) },
-    photo ? h("img", { src: photo, alt: "" }) : h("span", { class: "words serif" }, gift.title), extra);
+    photos.length ? h("img", { src: photos[0], alt: "" }) : h("span", { class: "words serif" }, gift.title), extra,
+    photos.length > 1 && h("span", { class: "count" }, photos.length + " photos"));
 }
 
 /* ==========================================================================
@@ -665,6 +676,16 @@ async function shareInvite() {
   copyText(link, "Link copied. Paste it into a message to your family.");
 }
 
+/* One photo on its own, or several to swipe through with small pictures to tap. */
+function gallery(photos, title) {
+  if (photos.length === 1) return h("span", { class: "art photo" }, h("img", { src: photos[0], alt: title }));
+  const mark = shown => thumbs.forEach((el, i) => el.setAttribute("aria-current", String(i === shown)));
+  const strip = h("div", { class: "strip", onscroll: () => mark(Math.round(strip.scrollLeft / strip.clientWidth)) }, photos.map((src, i) => h("img", { src, alt: title + ", photo " + (i + 1) })));
+  const thumbs = photos.map((src, i) => h("button", { type: "button", "aria-label": "Photo " + (i + 1) + " of " + photos.length, onclick: () => strip.scrollTo({ left: i * strip.clientWidth, behavior: "smooth" }) }, h("img", { src, alt: "" })));
+  mark(0);
+  return [strip, h("div", { class: "thumbs" }, thumbs)];
+}
+
 /* ---------- Gift details, moves, and the reveal ---------- */
 function showBox(id) {
   const g = state.game, gift = g.gifts[id], seq = g.seq, forOther = g.actor !== state.me;
@@ -672,12 +693,12 @@ function showBox(id) {
     action: forOther ? "Open for " + nameOf(g.actor) : "Open it", run: () => commitFrom(seq, game => openGift(game, id)) });
 }
 function showGift(id) {
-  const g = state.game, gift = g.gifts[id], seq = g.seq, final = g.phase === "final", photo = gift.photo && photoOf(id);
+  const g = state.game, gift = g.gifts[id], seq = g.seq, final = g.phase === "final", photos = gift.photo ? photosOf(id) : [];
   const allowed = canAct() && canSteal(g, id), owner = gift.holder === state.me ? "you" : nameOf(gift.holder);
   const left = MAX_STEALS - gift.steals;
   const facts = [gift.desc, "Box " + gift.box + ", with " + owner + ". " + (left > 0 ? "It can be stolen " + (left === 1 ? "one more time." : "two more times.") : "It is locked and cannot be stolen again.")];
   if (canAct() && !final && id === g.blocked) facts.push("It was just taken from " + (g.actor === state.me ? "you" : nameOf(g.actor)) + ", so it is off limits this turn.");
-  const picture = photo ? h("span", { class: "art photo" }, h("img", { src: photo, alt: gift.title })) : giftPicture(id, gift);
+  const picture = photos.length ? gallery(photos, gift.title) : giftPicture(id, gift);
   openSheet(allowed ? "move" : "info", h("div", { class: "pad" },
     h("div", { class: "ask" }, picture, h("h2", { class: "serif" }, gift.title), facts.filter(Boolean).map(line => h("p", null, line))),
     h("div", { class: "stack" },
@@ -687,17 +708,17 @@ function showGift(id) {
 async function showReveal(game) {
   if (sheet.open && ["form", "info"].includes(sheet.dataset.kind)) return;
   const { gift: id, by } = game.last, gift = game.gifts[id];
-  if (gift.photo && !state.photos[id]) {
-    const data = await Promise.race([state.store.getPhoto(id).catch(() => null), new Promise(done => setTimeout(done, 2500))]);
-    if (safePhoto(data)) state.photos[id] = safePhoto(data);
+  if (gift.photo && !state.photos[id]?.length) {
+    const data = await Promise.race([state.store.getPhotos(id).catch(() => null), new Promise(done => setTimeout(done, 4000))]);
+    if (photoList(data).length) state.photos[id] = photoList(data);
     if (state.game?.seq !== game.seq || (sheet.open && sheet.dataset.kind !== "")) return;
   }
-  const photo = gift.photo && state.photos[id];
-  openSheet("reveal", h("div", { class: "pad reveal" },
-    h("div", { class: "ask" }, photo ? h("span", { class: "art photo" }, h("img", { src: photo, alt: gift.title })) : giftPicture(id, { ...gift, photo: false }),
+  const photos = gift.photo ? state.photos[id] || [] : [];
+  openSheet("reveal", h("div", { class: "pad reveal", onpointerdown: () => clearTimeout(revealTimer) },
+    h("div", { class: "ask" }, photos.length ? gallery(photos, gift.title) : giftPicture(id, { ...gift, photo: false }),
       h("div", { class: "after" }, h("p", null, (by === state.me ? "You" : nameOf(by)) + " opened box " + gift.box), h("h2", { class: "serif" }, gift.title), gift.desc && h("p", null, gift.desc))),
     button("Continue", "primary", closeSheet)));
-  revealTimer = setTimeout(closeSheet, 7000);
+  revealTimer = setTimeout(closeSheet, photos.length > 1 ? 12000 : 7000); /* touching it keeps it open */
 }
 
 /* ---------- Menu, rules, people ---------- */
@@ -777,21 +798,45 @@ function showGiftForm(existing, { asMe = false } = {}) {
   const desc = h("textarea", { id: "f-desc", rows: "2", maxlength: "300", placeholder: "Optional. Leave out the price." });
   desc.value = p.giftDesc || "";
   const link = input("f-link", p.giftUrl, { maxlength: "900", inputmode: "url", autocapitalize: "off", autocorrect: "off", placeholder: "Optional" });
-  let photo; /* undefined: unchanged. "": removed. Otherwise: the new picture. */
-  const preview = h("img", { alt: "Your gift", hidden: true }), prompt = h("span", { class: "stack", style: "align-items:center;gap:4px" }, icon("camera"), "Add a photo");
-  const removeCell = h("button", { type: "button", class: "cell wine", hidden: true, onclick: () => { photo = ""; file.value = ""; show(""); } }, h("span", { class: "main" }, "Remove photo"));
-  const show = data => { if (data) preview.src = data; preview.hidden = removeCell.hidden = !data; prompt.hidden = !!data; };
-  const file = h("input", { type: "file", id: "f-photo", accept: "image/*", "aria-label": "Add a photo of the gift" });
-  if (p.hasPhoto) state.store.getPhoto(p.id).then(data => { if (photo === undefined) show(safePhoto(data)); }, () => {});
+  let photos = [], changed = false, report = () => {};
+  const loaded = p.hasPhoto ? state.store.getPhotos(p.id).then(data => { photos = photoList(data); drawPhotos(); }) : Promise.resolve();
+  loaded.catch(() => {});
+  const file = h("input", { type: "file", id: "f-photo", accept: "image/*", multiple: true, "aria-label": "Add photos of the gift", onchange: async () => { await addPhotos([...file.files]); file.value = ""; } });
+  const picker = h("label", {}, icon("camera"), h("span"), file), photoGrid = h("div", { class: "photos" });
+  const paste = cell("plus", "Paste a copied photo", pastePhoto, { chev: false, title: "Copy a picture from the store page first" });
+  function drawPhotos() {
+    const full = photos.length >= MAX_PHOTOS;
+    picker.className = "picker" + (photos.length ? "" : " first");
+    picker.children[1].textContent = photos.length ? "Add" : "Add up to " + MAX_PHOTOS + " photos";
+    photoGrid.replaceChildren(...photos.map((src, i) => h("div", {}, h("img", { src, alt: "Photo " + (i + 1) }),
+      h("button", { type: "button", "aria-label": "Remove photo " + (i + 1), onclick: () => { photos.splice(i, 1); changed = true; drawPhotos(); } }, h("span", {}, "\u00d7")))), ...(full ? [] : [picker]));
+    paste.hidden = full || !navigator.clipboard?.read;
+  }
+  async function addPhotos(files) {
+    try { await loaded; } catch { return report("The photos already saved could not load. Close this and try again."); }
+    let unreadable = false;
+    for (const item of files) {
+      if (photos.length >= MAX_PHOTOS) { report("You can add up to " + MAX_PHOTOS + " photos, so the extra ones were left out."); break; }
+      try { const data = await shrinkPhoto(item); if (photos.length < MAX_PHOTOS) { photos.push(data); changed = true; } } catch { unreadable = true; }
+    }
+    if (unreadable) report("A picture could not be read. Try a different one, or take a screenshot of it.");
+    drawPhotos();
+  }
+  async function pastePhoto() {
+    try {
+      const found = [];
+      for (const item of await navigator.clipboard.read()) { const type = item.types.find(t => t.startsWith("image/")); if (type) found.push(await item.getType(type)); }
+      if (found.length) await addPhotos(found);
+      else report("There is no photo to paste. Press and hold a picture on the store page, choose Copy, then come back.");
+    } catch { report("Pasting is blocked here. Save the picture to your phone, then tap Add photos."); }
+  }
+  drawPhotos();
 
   openForm(existing ? (p.id === state.me ? "Your gift" : p.name + "'s gift") : asMe ? "Your gift" : "Add someone", fail => {
-    file.onchange = async () => {
-      if (!file.files[0]) return;
-      try { photo = await shrinkPhoto(file.files[0]); show(photo); } catch { fail("That picture could not be read. Try a different one, or take a screenshot of it."); }
-    };
+    report = fail;
     return [
       group(null, [field(asMe || p.id === state.me ? "Your name" : "Name", name)]),
-      group("The gift", [h("label", { class: "picker" }, prompt, preview, file), removeCell, field("What is it?", title), field("Description", desc)], "This stays hidden until the box is opened. Not bought yet? Use a screenshot from the store with the price cropped out."),
+      group("The gift", [photoGrid, paste, field("What is it?", title), field("Description", desc)], "This stays hidden until the box is opened. The first photo is the cover. Not bought yet? Save or copy pictures from the store page, and leave out the price."),
       group("Private link", [field("Store link", link)], "Shown only to you after the game, so you can order the gift."),
     ];
   }, async () => {
@@ -801,9 +846,9 @@ function showGiftForm(existing, { asMe = false } = {}) {
     if (url === null) return "That store link does not look right. Copy it from the web page and paste it again.";
     if (state.game) return "The game has already started, so gifts can no longer change.";
     const id = p.id || "p" + randomId(10);
-    if (photo !== undefined) { await state.store.savePhoto(id, photo); delete state.photos[id]; }
+    if (changed) { await state.store.savePhotos(id, photos); delete state.photos[id]; }
     await state.store.savePlayer(id, recordOf(p, { name: name.value.trim(), giftTitle: title.value.trim(), giftDesc: desc.value.trim(), giftUrl: url,
-      hasPhoto: photo === undefined ? !!p.hasPhoto : !!photo, at: p.at || Date.now() }));
+      hasPhoto: changed ? photos.length > 0 : !!p.hasPhoto, at: p.at || Date.now() }));
     if (asMe) setMe(id);
   });
 }
